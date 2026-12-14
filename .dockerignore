@@ -1,0 +1,6 @@
+*
+!s6-rc.d
+!s6-rc.d/**
+!user-bundles.d
+!user-bundles.d/**
+!tmux.conf

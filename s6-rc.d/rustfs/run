@@ -1,0 +1,14 @@
+#!/command/with-contenv bash
+set -euo pipefail
+exec 2>&1
+
+export RUSTFS_ACCESS_KEY="${RUSTFS_ACCESS_KEY:-rustfsadmin}"
+export RUSTFS_SECRET_KEY="${RUSTFS_SECRET_KEY:-rustfsadmin}"
+export RUSTFS_ADDRESS="${RUSTFS_ADDRESS:-0.0.0.0:9000}"
+export RUSTFS_CONSOLE_ADDRESS="${RUSTFS_CONSOLE_ADDRESS:-0.0.0.0:9001}"
+export RUSTFS_CONSOLE_ENABLE="${RUSTFS_CONSOLE_ENABLE:-true}"
+export RUSTFS_VOLUMES="${RUSTFS_VOLUMES:-/var/lib/rustfs}"
+export RUSTFS_OBS_LOG_DIRECTORY="${RUSTFS_OBS_LOG_DIRECTORY:-/var/log/rustfs}"
+export RUSTFS_OBS_LOGGER_LEVEL="${RUSTFS_OBS_LOGGER_LEVEL:-error}"
+
+exec s6-setuidgid rustfs /usr/local/bin/rustfs server

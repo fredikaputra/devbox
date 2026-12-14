@@ -1,0 +1,19 @@
+#!/command/with-contenv bash
+set -euo pipefail
+exec 2>&1
+
+if [[ "${VSCODE_TUNNEL_ENABLE:-true}" == "false" || "${VSCODE_TUNNEL_ENABLE:-true}" == "0" ]]; then
+  echo "VS Code tunnel disabled (VSCODE_TUNNEL_ENABLE=${VSCODE_TUNNEL_ENABLE})."
+  exec sleep infinity
+fi
+
+args=()
+if [[ -n "${TUNNEL_NAME:-}" ]]; then
+  args+=(--name "${TUNNEL_NAME}")
+fi
+if [[ -n "${VSCODE_TUNNEL_ARGS:-}" ]]; then
+  read -ra extra_args <<< "${VSCODE_TUNNEL_ARGS}"
+  args+=("${extra_args[@]}")
+fi
+
+exec code tunnel "${args[@]}" --accept-server-license-terms

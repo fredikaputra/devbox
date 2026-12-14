@@ -1,0 +1,11 @@
+#!/command/with-contenv bash
+set -euo pipefail
+exec 2>&1
+
+datadir="${MONGODB_DBPATH:-/var/lib/mongodb}"
+bind_ip="${MONGODB_BIND_IP:-127.0.0.1}"
+
+exec s6-setuidgid mongodb mongod \
+  --config /etc/mongod.conf \
+  --dbpath "${datadir}" \
+  --bind_ip "${bind_ip}"

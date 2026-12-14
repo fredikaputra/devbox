@@ -1,0 +1,11 @@
+#!/command/with-contenv bash
+set -euo pipefail
+exec 2>&1
+
+datadir="${MYSQL_DATADIR:-/var/lib/mysql}"
+bind_address="${MYSQL_BIND_ADDRESS:-127.0.0.1}"
+
+exec s6-setuidgid mysql mysqld \
+  --datadir="${datadir}" \
+  --bind-address="${bind_address}" \
+  --console

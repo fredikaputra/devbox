@@ -1,0 +1,45 @@
+#!/command/with-contenv bash
+set -euo pipefail
+exec 2>&1
+
+if [[ "${AGY_REMOTE_ENABLE:-true}" == "false" || "${AGY_REMOTE_ENABLE:-true}" == "0" ]]; then
+  echo "Antigravity remote-control disabled (AGY_REMOTE_ENABLE=${AGY_REMOTE_ENABLE})."
+  exec sleep infinity
+fi
+
+if ! command -v agy >/dev/null 2>&1; then
+  echo "Warning: agy binary not found; idling."
+  exec sleep infinity
+fi
+
+agy_name="${AGY_REMOTE_NAME:-${TUNNEL_NAME:-}}"
+agy_args=()
+if [[ -n "${agy_name}" ]]; then
+  agy_args+=(--name "${agy_name}")
+fi
+
+AGY_LOG="${HOME}/.gemini/antigravity-cli/antigravity-cli-daemon.log"
+mkdir -p "$(dirname "${AGY_LOG}")"
+touch "${AGY_LOG}"
+
+cleanup() {
+  trap '' TERM INT
+  if [[ -n "${TAIL_PID:-}" ]]; then
+    kill "${TAIL_PID}" 2>/dev/null || true
+    wait "${TAIL_PID}" 2>/dev/null || true
+  fi
+  timeout 10 agy remote-control stop </dev/null || true
+  exit 0
+}
+trap cleanup TERM INT
+
+TAIL_PID=""
+tail -n 0 -F "${AGY_LOG}" &
+TAIL_PID=$!
+
+echo "Starting agy remote-control${agy_name:+ (name: ${agy_name})}..."
+if ! agy remote-control start "${agy_args[@]}" </dev/null; then
+  echo "Warning: agy remote-control start failed (run 'agy login --no-browser' inside the container, then 'agy remote-control start${agy_name:+ --name \"${agy_name}\"}')."
+fi
+
+wait "${TAIL_PID}" || true

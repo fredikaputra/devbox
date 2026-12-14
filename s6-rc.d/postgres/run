@@ -1,0 +1,19 @@
+#!/command/with-contenv bash
+set -euo pipefail
+exec 2>&1
+
+pg_ver="$(ls -1 /usr/lib/postgresql | sort -V | tail -n 1)"
+pg_bin="/usr/lib/postgresql/${pg_ver}/bin"
+pg_data="${POSTGRES_DATA_DIR:-/var/lib/postgresql/${pg_ver}/main}"
+pg_conf="${POSTGRES_CONFIG_FILE:-/etc/postgresql/${pg_ver}/main/postgresql.conf}"
+listen_addresses="${POSTGRES_LISTEN_ADDRESSES:-127.0.0.1}"
+
+if [[ ! -f "${pg_conf}" ]]; then
+  pg_conf="${pg_data}/postgresql.conf"
+fi
+
+exec s6-setuidgid postgres "${pg_bin}/postgres" \
+  -D "${pg_data}" \
+  -c "data_directory=${pg_data}" \
+  -c "config_file=${pg_conf}" \
+  -c "listen_addresses=${listen_addresses}"
